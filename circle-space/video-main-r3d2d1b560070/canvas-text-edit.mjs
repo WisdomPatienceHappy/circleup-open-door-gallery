@@ -1,0 +1,6 @@
+/** Shared plaintext caret behavior. Changes go to the caller's private draft, never Apply. */
+export function bindCanvasTextEditing(root,{onInput}){
+ const editable=target=>target.closest?.('[data-inline-limit]');
+ root.addEventListener('input',e=>{const node=editable(e.target);if(!node?.isContentEditable)return;const limit=Number(node.dataset.inlineLimit),raw=node.innerText,text=raw.slice(0,limit);if(raw!==text){node.textContent=text;const range=document.createRange();range.selectNodeContents(node);range.collapse(false);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);}onInput(node,text);});
+ root.addEventListener('paste',e=>{const node=editable(e.target);if(!node?.isContentEditable)return;e.preventDefault();const selection=window.getSelection();if(!selection.rangeCount)return;const range=selection.getRangeAt(0),available=Math.max(0,Number(node.dataset.inlineLimit)-node.innerText.length+range.toString().length),text=document.createTextNode(e.clipboardData.getData('text/plain').slice(0,available));range.deleteContents();range.insertNode(text);range.setStartAfter(text);range.collapse(true);selection.removeAllRanges();selection.addRange(range);node.dispatchEvent(new Event('input',{bubbles:true}));});
+}

@@ -1,0 +1,77 @@
+/* Material primitives only. Opt in at the existing owner; never add globally.
+   Supply current --grain. Keep actual content, geometry, roles and handlers.
+   Utility buttons must be excluded from the general .cu-button adopter. */
+.cu-utility {
+  --cu-utility-travel: 0px;
+  display: inline-grid !important;
+  place-items: center;
+  inline-size: 44px !important;
+  min-inline-size: 44px !important;
+  block-size: 44px !important;
+  min-block-size: 44px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+  color: #103a2e;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cu-utility[hidden] { display: none !important }
+.cu-utility::before, .cu-utility > .ui-ink { display: none !important }
+.cu-utility > .cu-utility-face {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 30px;
+  block-size: 30px;
+  min-block-size: 0;
+  padding: 0;
+  border: 1px solid #96867799;
+  border-radius: 9px 10px 8px 11px;
+  background: var(--grain, none), #fff8ed;
+  box-shadow: 0 1px 0 #96867799;
+  color: inherit;
+  font: 400 20px/1 'Source Sans 3', sans-serif;
+  clip-path: none;
+  transform: translateY(var(--cu-utility-travel));
+  transition: transform 115ms cubic-bezier(.2,.8,.2,1), background-color 130ms ease;
+  pointer-events: none;
+}
+.cu-utility--label { inline-size: auto !important; min-inline-size: 84px !important }
+.cu-utility--label > .cu-utility-face { inline-size: auto; min-inline-size: 76px; padding-inline: 10px; font-size: 14px }
+@media (hover: hover) {
+  .cu-utility:not(:disabled):not([aria-disabled="true"]):not([inert]):hover { --cu-utility-travel: -1px }
+  .cu-utility:not(:disabled):not([aria-disabled="true"]):not([inert]):hover > .cu-utility-face { background-color: #f2ecdd }
+}
+.cu-utility:not(:disabled):not([aria-disabled="true"]):not([inert]):active { --cu-utility-travel: 1px }
+.cu-utility:not(:disabled):not([aria-disabled="true"]):not([inert]):active > .cu-utility-face { background-color: #e7e0d0; box-shadow: none; transition-duration: 65ms }
+.cu-utility:focus-visible { outline: 3px solid #103a2e !important; outline-offset: 2px !important; border-radius: 10px !important }
+.cu-utility:is(:disabled,[aria-disabled="true"],[inert]) { --cu-utility-travel: 0px; cursor: default }
+.cu-utility:is(:disabled,[aria-disabled="true"],[inert]) > .cu-utility-face { background-color: #e5e0d7; color: #77736b; box-shadow: none }
+
+/* One quiet vector contour. No raster UI or duplicated ink; no clipping. */
+.cu-paper-surface {
+  clip-path: none !important;
+  border-color: transparent !important;
+  border-radius: 12px 10px 13px 11px;
+  background-image: var(--cu-material-contour, url('./quiet-frame.svg')), var(--grain, none) !important;
+  background-position: center, 0 0 !important;
+  background-size: 100% 100%, auto !important;
+  background-repeat: no-repeat, repeat !important;
+  background-color: #fff8ed !important;
+  box-shadow: 0 1px 0 #96867766 !important;
+}
+.cu-paper-surface > .ui-ink { display: none !important }
+.cu-paper-surface.cu-preview-card::before { display: none !important }
+.cu-preview-card { --cu-material-contour: url('./quiet-card-frame.svg') }
+.cu-preview-card:not(:disabled):not([aria-disabled="true"]):not([inert]):hover { background-color: #f6f0e5 !important }
+.cu-preview-card:focus-visible { outline: 3px solid #103a2e; outline-offset: 3px }
+/* Existing native field wrappers can keep their size-aware ink, one path only. */
+.cu-quiet-field > .ui-ink { color: #315a47; opacity: .72 }
+.cu-quiet-field > .ui-ink path { stroke-width: 1; vector-effect: non-scaling-stroke }
+.cu-quiet-field > .ui-ink path + path { display: none }
+@media (prefers-reduced-motion: reduce) {
+  .cu-utility > .cu-utility-face { transition: none }
+}

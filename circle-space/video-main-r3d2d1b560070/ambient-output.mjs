@@ -1,0 +1,226 @@
+import { createAmbientListenerState } from './ambient-listener.mjs';
+
+/** One owned Live video/audio path; private previews never enter this module. */
+export function createAmbientOutput({
+  document: doc = globalThis.document,
+  AudioContext: Context = globalThis.AudioContext ?? globalThis.webkitAudioContext,
+  autoplayVisual = true,
+} = {}) {
+  if (!doc?.createElement) throw new Error('Ambient output requires a document.');
+  const video = doc.createElement('video');
+  video.className = 'ambient-live-video';
+  video.loop = true;
+  video.playsInline = true;
+  video.preload = 'metadata';
+  video.muted = true;
+  video.hidden = true;
+  video.tabIndex = -1;
+  video.setAttribute('playsinline', '');
+  video.setAttribute('aria-hidden', 'true');
+  const listener = createAmbientListenerState();
+  const subscribers = new Set();
+  let context = null, source = null, gain = null;
+  let sourceConnected = false, gainConnected = false;
+  let roomId = null, asset = null, generation = 0, intent = null;
+  let disposed = false, enabled = false, visualRequested = false;
+  let phase = 'inactive', error = '';
+
+  function snapshot() {
+    return {
+      roomId, hasVideo: Boolean(asset), phase, error,
+      audioEnabled: Boolean(asset && enabled),
+      personal: roomId ? listener.snapshot(roomId) : null,
+      output: listener.output(), contextState: context?.state ?? 'uncreated',
+      disposed,
+    };
+  }
+  function notify() {
+    video.setAttribute('data-ambient-context',context?.state??'uncreated');
+    video.setAttribute('data-ambient-gain',String(gain?.gain?.value??0));
+    video.setAttribute('data-ambient-source-count',String(source?1:0));
+    video.setAttribute('data-ambient-room',roomId??'');
+    video.setAttribute('data-ambient-phase',phase);
+    for (const callback of subscribers) {
+      try { callback(snapshot()); } catch { /* A UI observer cannot change output ownership. */ }
+    }
+  }
+  function writeGain(value) {
+    video.setAttribute('data-ambient-requested-gain',String(value));
+    if (!gain) return;
+    if (typeof gain.gain.setValueAtTime === 'function') gain.gain.setValueAtTime(value, context.currentTime);
+    else gain.gain.value = value;
+  }
+  function silenceAndPause() {
+    video.muted = true;
+    try { writeGain(0); } catch { /* Native mute remains the immediate silence fence. */ }
+    video.pause();
+  }
+  function retireIntent() {
+    silenceAndPause();
+    intent = null;
+    listener.deactivate();
+    if (roomId && asset) listener.activate(roomId, asset);
+  }
+  function retireSource() {
+    silenceAndPause();
+    generation++;
+    intent = null;
+    listener.deactivate();
+  }
+  function applyPersonal() {
+    const allowed = !disposed && asset && enabled && phase === 'playing' && intent?.audible && !doc.hidden && context?.state === 'running';
+    const value = allowed ? listener.snapshot(roomId).effectiveVolume : 0;
+    video.muted = !allowed || value === 0;
+    writeGain(value);
+  }
+  function ensureGraph() {
+    if (!Context) throw new Error('Ambient sound is unavailable in this browser.');
+    if (!context) context = new Context();
+    if (context.state === 'closed') throw new Error('Ambient sound has closed. Reload this local preview to start again.');
+    if (!gain) { gain = context.createGain(); writeGain(0); }
+    if (!gainConnected) { gain.connect(context.destination); gainConnected = true; }
+    if (!source) source = context.createMediaElementSource(video);
+    if (!sourceConnected) { source.connect(gain); sourceConnected = true; }
+  }
+  const ownsSource = capture => !disposed && asset && capture.generation === generation && capture.roomId === roomId && capture.assetId === asset.id && capture.url === asset.url;
+  const isCurrent = capture => ownsSource(capture) && intent === capture && !doc.hidden && listener.isCurrent(capture.token);
+  function ignoreStale(capture) {
+    // A late completion must never pause a newer room, asset or play intent.
+    if (ownsSource(capture) && (!intent || intent === capture)) {
+      silenceAndPause();
+      if (intent === capture) {
+        retireIntent();
+        phase = doc.hidden ? 'paused-hidden' : 'idle';
+        notify();
+      }
+    }
+    return false;
+  }
+  async function start(audible) {
+    if (disposed || !asset || doc.hidden) return false;
+    // Immediately fence any previous play attempt before its replacement begins.
+    silenceAndPause();
+    const capture = { token: listener.beginPlay(), generation, roomId, assetId: asset.id, url: asset.url, audible };
+    intent = capture;
+    phase = 'pending'; error = '';
+    visualRequested = true;
+    notify();
+    try {
+      if (!isCurrent(capture)) return ignoreStale(capture);
+      if (audible) {
+        ensureGraph();
+        if (context.state !== 'running') await context.resume();
+        if (!isCurrent(capture)) return ignoreStale(capture);
+        if (context.state !== 'running') throw new Error('Ambient sound could not resume. Try enabling sound again.');
+      }
+      if (!isCurrent(capture)) return ignoreStale(capture);
+      // Stay muted/gain-zero until the play promise succeeds for this exact source.
+      await video.play();
+      if (!isCurrent(capture)) return ignoreStale(capture);
+      listener.completePlay(capture.token, { ok: true });
+      phase = 'playing'; error = ''; enabled = audible;
+      applyPersonal(); notify();
+      return true;
+    } catch (failure) {
+      if (!isCurrent(capture)) return ignoreStale(capture);
+      silenceAndPause();
+      error = String(failure?.message || failure || 'Ambient playback could not start.').slice(0, 500);
+      listener.completePlay(capture.token, { ok: false, error });
+      phase = 'blocked'; enabled = false;
+      notify();
+      return false;
+    }
+  }
+  function sync(joinedRoomId, appliedScene) {
+    if (disposed) return snapshot();
+    let nextAsset = null;
+    try {
+      if (joinedRoomId !== null && (typeof joinedRoomId !== 'string' || !joinedRoomId)) throw new Error('Pass the actual joined room for ambience.');
+      if (joinedRoomId) listener.syncRoom(joinedRoomId, appliedScene?.ambience ?? { defaultVolume: .25 });
+      if (appliedScene?.background?.kind === 'video') {
+        const value = appliedScene.background.asset;
+        if (!joinedRoomId || !value || value.type !== 'video/mp4' || typeof value.id !== 'string' || !value.id ||
+            typeof value.url !== 'string' || !value.url || /^\s*(?:javascript|vbscript):/i.test(value.url)) throw new Error('Choose an MP4 background for the joined room.');
+        nextAsset = { id: value.id, url: value.url, type: value.type };
+      }
+    } catch (failure) {
+      retireSource(); asset = null; roomId = typeof joinedRoomId === 'string' && joinedRoomId ? joinedRoomId : null;
+      video.hidden = true; video.removeAttribute('src'); video.load();
+      phase = 'blocked'; error = String(failure.message || failure);
+      notify(); return snapshot();
+    }
+    const changed = roomId !== joinedRoomId || asset?.id !== nextAsset?.id || asset?.url !== nextAsset?.url;
+    if (changed) {
+      retireSource();
+      roomId = joinedRoomId; asset = nextAsset;
+      video.hidden = !asset;
+      if (asset) {
+        listener.activate(roomId, asset);
+        video.src = asset.url;
+      } else video.removeAttribute('src');
+      // Explicit load aborts old resource/play requests before configuring this source.
+      video.load();
+      phase = asset ? 'idle' : 'inactive'; error = '';
+      if (asset && !doc.hidden && (enabled || autoplayVisual)) void start(enabled);
+      else if (asset && doc.hidden) phase = 'paused-hidden';
+      if (!roomId) enabled = false;
+    } else applyPersonal();
+    notify(); return snapshot();
+  }
+  function enableFromGesture() {
+    if (disposed || !asset) return Promise.resolve(false);
+    return start(true);
+  }
+  function playMuted() {
+    if (disposed || !asset) return Promise.resolve(false);
+    enabled = false;
+    return start(false);
+  }
+  function changePreference(change) {
+    if (disposed || !roomId) return snapshot();
+    change(); applyPersonal(); notify();
+    return snapshot();
+  }
+  function visibilityChanged() {
+    if (disposed || !asset) return;
+    if (doc.hidden) {
+      retireIntent(); phase = 'paused-hidden'; notify();
+    } else if (visualRequested || autoplayVisual || enabled) void start(enabled);
+  }
+  function mediaFailed() {
+    if (disposed || !asset || !video.error || video.getAttribute('src') !== asset.url) return;
+    if (video.currentSrc) {
+      let expected = asset.url;
+      try { expected = new URL(asset.url, doc.baseURI).href; } catch { /* Absolute/opaque identity can still compare directly. */ }
+      if (video.currentSrc !== expected) return;
+    }
+    const message = String(video.error.message || 'This ambient video could not be played. Try enabling it again.').slice(0, 500);
+    retireIntent();
+    const failed = listener.beginPlay();
+    listener.completePlay(failed, { ok: false, error: message });
+    phase = 'blocked'; error = message; enabled = false;
+    notify();
+  }
+  doc.addEventListener?.('visibilitychange', visibilityChanged);
+  video.addEventListener?.('error', mediaFailed);
+  async function dispose() {
+    if (disposed) return;
+    retireSource(); disposed = true; enabled = false; asset = null;
+    phase = 'disposed'; error = '';
+    video.hidden = true; video.removeAttribute('src'); video.load();
+    doc.removeEventListener?.('visibilitychange', visibilityChanged);
+    video.removeEventListener?.('error', mediaFailed);
+    try { source?.disconnect(); } catch { /* Already disconnected. */ }
+    try { gain?.disconnect(); } catch { /* Already disconnected. */ }
+    notify(); subscribers.clear();
+    try { await context?.close(); } catch { /* Disconnected, muted output remains retired. */ }
+  }
+  return Object.freeze({ video, sync, enableFromGesture, playMuted,
+    setVolume: volume => changePreference(() => listener.setVolume(roomId, volume)),
+    setMuted: muted => changePreference(() => listener.setMuted(roomId, muted)),
+    resetToDefault: () => changePreference(() => listener.resetToDefault(roomId)),
+    snapshot,
+    subscribe(callback) { if (typeof callback !== 'function') throw new Error('Subscribe with a function.'); subscribers.add(callback); callback(snapshot()); return () => subscribers.delete(callback); },
+    dispose,
+  });
+}
