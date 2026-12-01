@@ -1,0 +1,22 @@
+.cu-button,.cu-menu{--ink:#103a2e;--grain:url('assets/paper-grain.png');--dry-ink:url('assets/grain.png');--torn-rect: polygon(0 28%, .7% 18%, 1.8% 11%, 3.2% 5%, 5.2% 2%, 9% 1%, 14% 2%, 20% 1%, 25% 2%, 31% 1%, 38% 2%, 44% 1%, 51% 2%, 61% 1%, 65% 2%, 74% 1%, 80% 2%, 86% 1%, 91% 2%, 95% 4%, 97% 8%, 98.6% 16%, 99.6% 25%, 100% 56%, 99.7% 73%, 98.7% 83%, 97.1% 90%, 94.7% 96%, 91% 98%, 86% 99%, 79% 98%, 73% 99%, 67% 98%, 59% 99%, 53% 98%, 47% 99%, 38% 98%, 30% 99%, 22% 98%, 16% 99%, 9% 98%, 5% 96%, 3% 92%, 1.4% 84%, .4% 74%, 0 52%);}
+/* Exact current CTA silhouette + 4px raised construction; scoped opt-in component. */
+.cu-button{--face:#fff8ed;--edge:#968677;--hover:#f2ecdd;--press:#e7e0d0;--depth:4px;--travel:0px;position:relative;isolation:isolate;display:inline-block;vertical-align:top;max-inline-size:100%;min-inline-size:44px;padding:0 0 var(--depth);border:0;border-radius:0;background:transparent;color:var(--ink);font:600 16px/1.15 'Source Sans 3',sans-serif;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cu-button::before{content:'';position:absolute;z-index:-1;inset:var(--depth) 0 0;clip-path:var(--torn-rect);background:var(--dry-ink),var(--edge)}
+.cu-button>.face{display:flex;align-items:center;justify-content:center;gap:.4em;min-height:44px;padding:10px 18px;clip-path:var(--torn-rect);background:var(--grain),var(--face);transform:translateY(var(--travel));transition:transform 115ms cubic-bezier(.2,.8,.2,1),background-color 130ms ease;overflow-wrap:anywhere;white-space:normal;pointer-events:none}
+.cu-button[data-tone=orange]{--face:#e96c3c;--edge:#7b3f1d;--hover:#e26233;--press:#d9582c;color:#03150d;min-inline-size:min(160px,100%)}
+.cu-button[data-reference]{color:#fffaf1}
+.cu-button[aria-pressed=true]{--face:#8ea778;--edge:#526b3e;--hover:#8ba574;--press:#88a270;color:#03150d}
+@media(hover:hover){.cu-button:not(:disabled):hover{--travel:-2px}.cu-button:not(:disabled):hover>.face{background-color:var(--hover)}}
+.cu-button[data-state=hover]{--travel:-2px}.cu-button[data-state=hover]>.face{background-color:var(--hover)}
+.cu-button:focus-visible,.cu-button[data-state=focus]{outline:3px solid var(--ink);outline-offset:5px;border-radius:3px}
+.cu-button:not(:disabled):active,.cu-button[data-state=pressed]{--travel:var(--depth)}.cu-button:not(:disabled):active>.face,.cu-button[data-state=pressed]>.face{background-color:var(--press);transition-duration:65ms}
+.cu-button:disabled{--face:#dddcd2;--edge:#aaa999;--hover:#dddcd2;--press:#dddcd2;--travel:0px;color:#626859;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){.cu-button>.face{transition:none}}
+
+.cu-button[data-edge=charcoal]{--edge:#393632}
+.cu-button--icon{width:44px;height:48px;min-width:44px;font-size:25px;font-weight:400}.cu-button--icon>.face{padding:0;min-height:44px}
+.cu-dropdown{position:relative;max-width:100%;width:230px;min-height:48px}.cu-dropdown>.cu-button{max-width:100%;min-width:190px}.cu-dropdown>.cu-button>.face{justify-content:space-between;gap:12px}
+.cu-menu{position:absolute;top:calc(100% + 5px);left:0;z-index:10;width:230px;max-width:calc(100vw - 48px);padding:8px;background:var(--grain),#fff8ed;border:1px solid #c7baaa;border-radius:8px;box-shadow:0 4px 0 #968677}
+.cu-menu[hidden]{display:none}.cu-menuitem{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:4px;background:transparent;color:var(--ink);font:500 16px/1.2 'Source Sans 3',sans-serif;text-align:left;cursor:pointer}.cu-menuitem .check{width:16px;flex:none}.cu-menuitem[aria-checked=true]{background:var(--grain),#BDCCA5;font-weight:600}.cu-menuitem:hover:not([aria-disabled=true]){background:var(--grain),#f2ecdd}.cu-menuitem[aria-checked=true]:hover{background:var(--grain),#afc094}.cu-menuitem:focus-visible{outline:3px solid var(--ink);outline-offset:-2px}.cu-menuitem[aria-disabled=true]{color:#78746a;cursor:not-allowed}
+
+.cu-button--menu>.face{padding:0;gap:0;justify-content:stretch}.cu-button--menu .view-label{padding:10px 14px;flex:1;text-align:left}.cu-button--menu .chevron{display:grid;place-items:center;align-self:stretch;min-width:38px;background:#e9e0d1;border-left:1px solid #b7aa9766;font-size:20px;font-weight:600}

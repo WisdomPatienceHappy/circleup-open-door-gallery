@@ -1,0 +1,32 @@
+/* Product hierarchy and UI placement only. Utility material supplied separately. */
+body[data-product-room=true] #action-panel[data-product-popover=true]{position:fixed;z-index:5000010;flex:none;min-height:0;box-sizing:border-box;max-width:calc(100vw - 16px);height:auto;overflow:auto;overscroll-behavior:contain;padding:14px;isolation:isolate;background:var(--grain),#fff8ed;border-radius:12px;box-shadow:0 3px 7px #173e3326}
+body[data-product-room=true] #action-panel[data-product-popover=true]::before{display:none}
+#action-panel[data-product-popover=true] header{margin-bottom:8px;align-items:center}
+#action-panel[data-product-popover=true] h2{font-size:21px;margin:0}
+#action-panel[data-product-popover=true] .menu-list{gap:6px}
+body[data-product-room=true][data-product-qa=false] .consumer-header .view-controls{grid-column:3}
+.floating-demo{position:fixed!important;inset:auto;z-index:5000020;width:var(--demo-width,340px);max-width:calc(100vw - 16px);pointer-events:none}
+.floating-demo #demo-trigger{pointer-events:auto;touch-action:none;font:600 15px 'Source Sans 3';min-width:88px;min-height:44px}
+.floating-demo:has(#demo-panel:not([hidden]))>#demo-trigger{display:none!important}
+.floating-demo #demo-panel{position:relative;inset:auto;width:100%;max-width:none;max-height:calc(100dvh - 16px);overflow:auto;pointer-events:auto;box-sizing:border-box;padding:12px;background:var(--grain),#fff8ed;border-radius:12px;box-shadow:0 3px 7px #173e3326}
+.demo-float-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.demo-float-heading #demo-drag{display:flex;gap:8px;align-items:center;min-height:44px;padding:5px 7px;font-size:17px;touch-action:none;background:transparent;cursor:move}.demo-float-heading #demo-minimize{min-width:44px;min-height:44px;font-size:22px;padding:0;background:transparent}
+.demo-primary-actions{display:flex;gap:8px;margin-bottom:8px}.demo-primary-actions>button{flex:1;min-width:0;min-height:44px;padding:8px;font:600 15px 'Source Sans 3'}
+.demo-people{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px}.demo-people select{min-height:44px;max-width:170px;background:var(--grain),#fff8ed;padding:6px 10px;color:inherit;font:inherit;border:1px solid #96867788;border-radius:6px}
+#demo-more-options{margin-top:10px;border-top:1px solid #96867766;padding-top:4px}#demo-more-options>summary{min-height:44px;align-content:center;cursor:pointer;font-size:15px}.floating-demo .chrome-eyebrow{display:none}.floating-demo .demo-host-toggle[hidden]{display:none}
+@media(max-width:699px){body[data-product-room=true][data-product-qa=false] .consumer-header .view-controls{grid-column:1/-1}.floating-demo{--demo-width:calc(100vw - 16px)}.floating-demo #demo-panel{max-height:calc(100dvh - 16px)}}
+
+.product-safe-insets{position:fixed;visibility:hidden;pointer-events:none;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+
+/* Mapping of the owned labelled move utility; material stays verbatim. */
+#demo-drag.cu-utility--label>.cu-utility-face{display:flex;align-items:center;justify-content:center;gap:5px}
+#action-panel.cu-paper-surface::before{display:none}
+body[data-neutral-controls=true] .corner-preview-slot[data-collapsed=true]{height:44px}
+@media(max-width:699px){body[data-neutral-controls=true] #corner-previews[data-all-collapsed=true]{height:56px}body[data-neutral-controls=true] #corner-previews .corner-preview-slot[data-collapsed=true]{height:44px}}
+
+#demo-next-status{font:13px/1.35 'Source Sans 3';margin:0 0 8px;color:#526553;min-height:18px}
+
+/* Product opt-in primary action. Editor record/action owner and its source stay unchanged. */
+body[data-product-room=true] #room-customizer .custom-footer #custom-apply[data-tone=orange] > .face{font:600 15px/1.2 'Source Sans 3',sans-serif}
+
+/* Same native spacing control, surfaced with primary review controls. */
+.floating-demo .demo-circle-spacing{display:block;margin-top:10px;font:15px/1.3 'Source Sans 3',sans-serif}.floating-demo .demo-circle-spacing output{float:right}.floating-demo .demo-circle-spacing input{display:block;width:100%;min-height:44px;margin:0;accent-color:#477653}

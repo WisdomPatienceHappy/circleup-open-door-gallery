@@ -1,0 +1,29 @@
+/* Opt-in bridge over existing app chrome. The pinned component CSS stays verbatim. */
+body[data-neutral-controls=true] button.cu-button{padding:0 0 4px!important;min-height:48px;height:auto;border:0!important;background:transparent!important;box-shadow:none!important;color:#103a2e;--depth:4px;--face:#fff8ed;--edge:#968677;--hover:#f2ecdd;--press:#e7e0d0}
+body[data-neutral-controls=true] button.cu-button::before{inset:4px 0 0!important;z-index:-1!important;background:var(--dry-ink),var(--edge)!important;clip-path:var(--torn-rect)!important;border-radius:0!important}
+body[data-neutral-controls=true] button.cu-button>.ui-ink{display:none!important}
+body[data-neutral-controls=true] button.cu-button>.face{min-height:44px;height:auto;padding:10px 14px;line-height:1.15;font:inherit;color:inherit;border:0;white-space:normal;transform:translateY(var(--travel));background:var(--grain),var(--face);clip-path:var(--torn-rect)}
+body[data-neutral-controls=true] button.cu-button[data-tone=orange]{--face:#e96c3c;--edge:#7b3f1d;--hover:#e26233;--press:#d9582c;color:#03150d!important}
+body[data-neutral-controls=true] button.cu-button:is([aria-pressed=true],[aria-checked=true]){--face:#8ea778;--edge:#526b3e;--hover:#8ba574;--press:#88a270;color:#03150d!important}
+body[data-neutral-controls=true] button.cu-button:disabled{--face:#dddcd2;--edge:#aaa999;--hover:#dddcd2;--press:#dddcd2;color:#626859!important;--travel:0px}
+@media(hover:hover){body[data-neutral-controls=true] button.cu-button:not(:disabled):hover>.face{background-color:var(--hover)}}
+body[data-neutral-controls=true] button.cu-button:not(:disabled):active>.face{background-color:var(--press)}
+body[data-neutral-controls=true] .consumer-header button.cu-button{display:inline-block;min-width:44px;font-size:15px}
+body[data-neutral-controls=true] .call-dock button.cu-button{font-size:15px;height:48px}
+body[data-neutral-controls=true] .call-dock button.cu-button>.face{height:44px;padding:8px 14px}
+body[data-neutral-controls=true] button.cu-button--icon{width:44px!important;min-width:44px!important;height:48px!important;min-height:48px!important;font-size:25px;font-weight:400}
+body[data-neutral-controls=true] button.cu-button--icon>.face{padding:0!important;height:44px!important;min-height:44px!important}
+body[data-neutral-controls=true] .resume-cinematic.cu-button>.face{flex-direction:column;gap:2px;padding:6px 12px}
+body[data-neutral-controls=true] .corner-preview-slot[data-collapsed=true]{height:48px}
+body[data-neutral-controls=true] .corner-restore.cu-button{height:48px;min-height:48px}
+body[data-neutral-controls=true] .corner-restore.cu-button>.face{padding:8px 9px}
+@media(max-width:699px){
+ body[data-neutral-controls=true] .consumer-header button.cu-button{font-size:14px}
+ body[data-neutral-controls=true] .call-dock button.cu-button{min-width:0;min-inline-size:0;font-size:14px}
+ body[data-neutral-controls=true] .call-dock button.cu-button>.face{padding:6px 5px;overflow-wrap:normal}
+ body[data-neutral-controls=true] .call-dock #request-turn.cu-button{min-inline-size:0;min-width:0}
+ body[data-neutral-controls=true] #corner-previews[data-all-collapsed=true]{height:60px}
+ body[data-neutral-controls=true] #corner-previews .corner-preview-slot[data-collapsed=true]{height:48px}
+}
+body[data-neutral-controls=true] button.cu-button[hidden]{display:none!important}
+@media(max-width:699px){body[data-neutral-controls=true] .call-dock button.cu-button>.face{padding-block:5px}}
