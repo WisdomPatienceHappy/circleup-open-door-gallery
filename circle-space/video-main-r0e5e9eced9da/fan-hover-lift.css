@@ -1,0 +1,34 @@
+/* Append after selected.css or the app's view-card-stack.css.
+   Only the inner face moves; outer .choice-card fan transforms stay intact. */
+.selected-stack .choice-card > .face {
+  transform: translateY(0);
+  transition: transform 115ms cubic-bezier(.2,.8,.2,1), background-color 130ms ease;
+}
+
+@media (hover: hover) {
+  .selected-stack .choice-card:not(:disabled):not([aria-disabled="true"]):not([inert]):hover > .face {
+    transform: translateY(-2px);
+  }
+}
+
+.selected-stack .choice-card:not(:disabled):not([aria-disabled="true"]):not([inert]):active > .face {
+  transform: translateY(4px);
+  background-color: #e7e0d0;
+  transition-duration: 65ms;
+}
+.selected-stack .choice-card[data-selected="true"]:not(:disabled):not([aria-disabled="true"]):not([inert]):active > .face {
+  background-color: #88a270;
+}
+
+/* Existing hover color rules must not tint disabled or inactive cards. */
+.selected-stack .choice-card:is(:disabled, [aria-disabled="true"], [inert]) > .face,
+.selected-stack .choice-card:is(:disabled, [aria-disabled="true"], [inert]):hover > .face {
+  transform: translateY(0);
+  background-color: var(--face);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selected-stack .choice-card > .face {
+    transition: none !important;
+  }
+}
