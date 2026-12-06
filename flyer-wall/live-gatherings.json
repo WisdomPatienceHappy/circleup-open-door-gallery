@@ -1,19 +1,4 @@
 {
-  "checkedAt": "2026-12-05T22:27:20.475Z",
-  "events": [
-    {
-      "id": "circleup-external_event_5e2dd3ae-a778-5372-a447-161b07896d8a",
-      "name": "Skills for Disagreeing Better",
-      "topic": "community",
-      "startsAt": "2026-12-06T22:00:00.000Z",
-      "endsAt": "2026-12-06T23:30:00.000Z",
-      "timeZone": "America/Los_Angeles",
-      "format": "In person",
-      "place": "Santa Rosa",
-      "description": "An in-person Braver Angels workshop in Santa Rosa.",
-      "source": "https://braverangels.org/event/skills-for-disagreeing-better-196/",
-      "width": 4,
-      "height": 5
-    }
-  ]
+  "checkedAt": "2026-12-06T22:27:50.092Z",
+  "events": []
 }
